@@ -1,0 +1,25 @@
+name: Check Android camera
+on:
+  pull_request:
+    paths:
+      - 'Assets/_Project/Scripts/**'
+      - 'Assets/_Project/Scenes/**'
+      - 'Assets/_Project/Editor/BattleCameraBuildCheck.cs'
+      - 'Tools/Validation/CameraBindingChecks/**'
+      - '.github/workflows/check-android-camera.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  camera:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Resolve campaign scenes and script references
+        run: python3 Tools/Validation/CameraBindingChecks/scenes.py
+      - name: Run the actual camera controller with the mobile flag
+        run: dotnet run --project Tools/Validation/CameraBindingChecks -c Release
