@@ -32,7 +32,7 @@ namespace UnityEngine {
  public class Collider:Component{} public class Renderer:Component{public bool enabled=true,forceRenderingOff;public Material sharedMaterial;public Material[] sharedMaterials=Array.Empty<Material>();}
  public class Material:Object{public Shader shader;public Color color;public Material(Shader s){shader=s;}public bool HasProperty(string name)=>true;public Color GetColor(string name)=>color;}
  public class Shader:Object{public bool isSupported=true;public static Shader Find(string n)=>null;}
- public struct Color{public Color(float r,float g,float b,float a=1){}}
+ public struct Color{public static Color white=>new(1,1,1);public Color(float r,float g,float b,float a=1){}}
  public struct Rect{public Rect(float x,float y,float w,float h){}}
  public struct Vector2{
   public float x,y;public Vector2(float x,float y){this.x=x;this.y=y;}public static Vector2 zero=>new(0,0);
