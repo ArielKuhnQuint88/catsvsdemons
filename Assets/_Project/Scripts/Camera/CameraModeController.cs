@@ -28,8 +28,7 @@ namespace CatsVsDemons.CameraSystem
         private void Start()
         {
             gameCamera = GetComponent<Camera>();
-            firstPerson = !Application.isMobilePlatform &&
-                PlayerPrefs.GetInt("CameraMode", 0) == 1;
+            firstPerson = PlayerPrefs.GetInt("CameraMode", 0) == 1;
             gameCamera.enabled = true;
             gameCamera.cullingMask = ~0;
             gameCamera.rect = new Rect(0f, 0f, 1f, 1f);
@@ -43,25 +42,29 @@ namespace CatsVsDemons.CameraSystem
                 return;
             }
 
-            KinHealth kinHealth =
-                Object.FindFirstObjectByType<KinHealth>();
+            // Leave a valid view in place while a late player is being created.
+            ConfigureIsometricCamera();
+            TryAttachFirstPerson();
+        }
 
-            if (kinHealth == null)
+        private void TryAttachFirstPerson()
+        {
+            var player = Object.FindFirstObjectByType<KinPrototypeController>();
+            if (player != null) kin = player.transform;
+            else
             {
-                Debug.LogError("Kin was not found for first-person mode.");
-                return;
+                var health = Object.FindFirstObjectByType<KinHealth>();
+                if (health != null) kin = health.transform;
             }
+            if (kin == null) return;
 
-            kin = kinHealth.transform;
             gameCamera.orthographic = false;
             gameCamera.fieldOfView = 68f;
             gameCamera.nearClipPlane = 0.08f;
-
-            foreach (Renderer renderer in
-                kin.GetComponentsInChildren<Renderer>())
-            {
-                renderer.enabled = false;
-            }
+            foreach (Renderer renderer in kin.GetComponentsInChildren<Renderer>())
+                renderer.forceRenderingOff = true;
+            transform.position = kin.position + Vector3.up * eyeHeight + kin.forward * forwardOffset;
+            transform.rotation = kin.rotation;
         }
 
         private void ConfigureEnvironment()
@@ -298,9 +301,11 @@ namespace CatsVsDemons.CameraSystem
 
         private void LateUpdate()
         {
-            if (!firstPerson || kin == null)
+            if (!firstPerson || Time.timeScale <= 0f) return;
+            if (kin == null)
             {
-                return;
+                TryAttachFirstPerson();
+                if (kin == null) return;
             }
 
             Vector3 targetPosition =
